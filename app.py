@@ -16,18 +16,17 @@ def create_app():
         form = {
             "text": "michael is",
             "n": 3,
-            "num_words": 5,
+            "max_words": 20,
         }
 
         if request.method == "POST":
             form["text"] = request.form.get("text", "").strip()
             form["n"] = _to_int(request.form.get("n"), default=3)
-            form["num_words"] = _to_int(request.form.get("num_words"), default=1)
-            result = predictor.prediction_result(
+            form["max_words"] = _to_int(request.form.get("max_words"), default=20)
+            result = predictor.generate_sentence_result(
                 form["text"],
                 n=form["n"],
-                num_words=form["num_words"],
-                top_k=5,
+                max_words=form["max_words"],
             )
 
         return render_template(

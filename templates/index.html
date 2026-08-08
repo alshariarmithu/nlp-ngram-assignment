@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>N-Gram Next Word Predictor</title>
+    <title>N-Gram Sentence Generator</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
@@ -12,11 +12,11 @@
             <div class="control-panel">
                 <div class="title-block">
                     <p class="eyebrow">1-gram to {{ max_n }}-gram</p>
-                    <h1>N-Gram Next Word Predictor</h1>
+                    <h1>N-Gram Sentence Generator</h1>
                 </div>
 
                 <form method="post" class="predict-form">
-                    <label for="text">Input words</label>
+                    <label for="text">Starting words</label>
                     <textarea id="text" name="text" rows="5" required>{{ form.text }}</textarea>
 
                     <div class="field-grid">
@@ -26,12 +26,12 @@
                         </div>
 
                         <div class="field">
-                            <label for="num_words">Words to predict</label>
-                            <input id="num_words" name="num_words" type="number" min="1" max="25" value="{{ form.num_words }}" required>
+                            <label for="max_words">Maximum words</label>
+                            <input id="max_words" name="max_words" type="number" min="1" max="50" value="{{ form.max_words }}" required>
                         </div>
                     </div>
 
-                    <button type="submit">Predict</button>
+                    <button type="submit">Generate</button>
                 </form>
 
                 <div class="model-summary" aria-label="Model summary">
@@ -51,8 +51,8 @@
                     <div class="message error">{{ result.error }}</div>
                 {% elif result %}
                     <div class="prediction-output">
-                        <p class="eyebrow">Prediction result</p>
-                        <h2>{{ result.predicted_text }}</h2>
+                        <p class="eyebrow">Generated sentence</p>
+                        <h2>{{ result.full_text }}</h2>
                         <div class="full-text">{{ result.full_text }}</div>
                     </div>
 
@@ -62,40 +62,18 @@
                             <strong>{{ result.n }}</strong>
                         </div>
                         <div>
-                            <span>Predicted words</span>
-                            <strong>{{ result.num_words }}</strong>
+                            <span>Max words</span>
+                            <strong>{{ result.max_words }}</strong>
                         </div>
                         <div>
-                            <span>Top candidates</span>
-                            <strong>{{ result.top_predictions|length }}</strong>
+                            <span>Status</span>
+                            <strong>{% if result.stopped_by_end %}Complete{% else %}Limited{% endif %}</strong>
                         </div>
                     </div>
-
-                    <section class="table-section">
-                        <h3>Top Predictions for Final Step</h3>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Word</th>
-                                    <th>Probability</th>
-                                    <th>Model Used</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for item in result.top_predictions %}
-                                    <tr>
-                                        <td>{{ item.word }}</td>
-                                        <td>{{ "%.6f"|format(item.probability) }}</td>
-                                        <td>{{ item.level }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </section>
                 {% else %}
                     <div class="empty-state">
                         <p class="eyebrow">Ready</p>
-                        <h2>Enter a phrase and run a prediction.</h2>
+                        <h2>Enter starting words and generate a sentence.</h2>
                         <p>The app will use your selected n-gram order and back off to a smaller model when needed.</p>
                     </div>
                 {% endif %}

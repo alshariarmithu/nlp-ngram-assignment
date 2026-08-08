@@ -29,18 +29,5 @@ class NGramModel:
     def context_total(self, context) -> int:
         return sum(self.context_counts.get(context, Counter()).values())
 
-    def raw_probability(self, context, word) -> float:
-        total = self.context_total(context)
-        if total == 0:
-            return 0.0
-        return self.count(context, word) / total
-
-    def top_ngrams(self, k: int = 20):
-        all_ngrams = Counter()
-        for context, counter in self.context_counts.items():
-            for word, c in counter.items():
-                all_ngrams[context + (word,)] = c
-        return all_ngrams.most_common(k)
-
     def num_ngram_types(self) -> int:
         return sum(len(c) for c in self.context_counts.values())
