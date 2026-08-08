@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>N-Gram Next Word Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="workspace">
+            <div class="control-panel">
+                <div class="title-block">
+                    <p class="eyebrow">1-gram to {{ max_n }}-gram</p>
+                    <h1>N-Gram Next Word Predictor</h1>
+                </div>
+
+                <form method="post" class="predict-form">
+                    <label for="text">Input words</label>
+                    <textarea id="text" name="text" rows="5" required>{{ form.text }}</textarea>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="n">n value</label>
+                            <input id="n" name="n" type="number" min="1" max="{{ max_n }}" value="{{ form.n }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="num_words">Words to predict</label>
+                            <input id="num_words" name="num_words" type="number" min="1" max="25" value="{{ form.num_words }}" required>
+                        </div>
+                    </div>
+
+                    <button type="submit">Predict</button>
+                </form>
+
+                <div class="model-summary" aria-label="Model summary">
+                    <div>
+                        <span>{{ vocab_size }}</span>
+                        <p>Vocabulary</p>
+                    </div>
+                    <div>
+                        <span>{{ total_tokens }}</span>
+                        <p>Tokens</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-panel">
+                {% if result and result.error %}
+                    <div class="message error">{{ result.error }}</div>
+                {% elif result %}
+                    <div class="prediction-output">
+                        <p class="eyebrow">Prediction result</p>
+                        <h2>{{ result.predicted_text }}</h2>
+                        <div class="full-text">{{ result.full_text }}</div>
+                    </div>
+
+                    <div class="details-row">
+                        <div>
+                            <span>Selected n</span>
+                            <strong>{{ result.n }}</strong>
+                        </div>
+                        <div>
+                            <span>Predicted words</span>
+                            <strong>{{ result.num_words }}</strong>
+                        </div>
+                        <div>
+                            <span>Top candidates</span>
+                            <strong>{{ result.top_predictions|length }}</strong>
+                        </div>
+                    </div>
+
+                    <section class="table-section">
+                        <h3>Top Predictions for Final Step</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Word</th>
+                                    <th>Probability</th>
+                                    <th>Model Used</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in result.top_predictions %}
+                                    <tr>
+                                        <td>{{ item.word }}</td>
+                                        <td>{{ "%.6f"|format(item.probability) }}</td>
+                                        <td>{{ item.level }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </section>
+                {% else %}
+                    <div class="empty-state">
+                        <p class="eyebrow">Ready</p>
+                        <h2>Enter a phrase and run a prediction.</h2>
+                        <p>The app will use your selected n-gram order and back off to a smaller model when needed.</p>
+                    </div>
+                {% endif %}
+
+                <section class="model-counts">
+                    <h3>Trained Models</h3>
+                    <div class="count-grid">
+                        {% for n, count in model_counts.items() %}
+                            <div>
+                                <span>{{ n }}-gram</span>
+                                <strong>{{ count }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
